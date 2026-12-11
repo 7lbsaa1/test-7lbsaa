@@ -88,6 +88,34 @@
     });
   }
 
+  var byId = {};
+
+  /* Ask the edge function for short-lived links to the message photos.
+     The bucket has no read policy, so this is the only way to an image. */
+  function photoLinks(paths) {
+    if (!paths.length) return Promise.resolve({});
+    return withToken().then(function (token) {
+      return fetch(base + '/functions/v1/message-photo', {
+        method: 'POST',
+        headers: { 'apikey': key, 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ paths: paths })
+      });
+    }).then(function (res) {
+      if (!res.ok) return {};
+      return res.json().catch(function () { return {}; });
+    }).then(function (data) { return (data && data.urls) || {}; });
+  }
+
+  function deletePhoto(path) {
+    return withToken().then(function (token) {
+      return fetch(base + '/functions/v1/message-photo', {
+        method: 'POST',
+        headers: { 'apikey': key, 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'delete', path: path })
+      });
+    });
+  }
+
   function fmtDate(iso) {
     try {
       var d = new Date(iso);
@@ -106,6 +134,9 @@
 
   function render(rows) {
     listEl.textContent = '';
+    byId = {};
+    var wantPhotos = [];
+    rows.forEach(function (r) { byId[r.id] = r; if (r.photo_path) wantPhotos.push(r.photo_path); });
     if (!rows.length) {
       listEl.appendChild(el('div', 'empty', 'مفيش رسايل لحد دلوقتي.'));
       return;
@@ -125,6 +156,19 @@
       var body = el('p', 'msg-body', row.message);
       card.appendChild(body);
 
+      if (row.photo_path) {
+        var link = el('a', 'msg-thumb-link');
+        link.href = '#';
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.dataset.path = row.photo_path;
+        var img = el('img', 'msg-thumb');
+        img.alt = 'صورة مرفقة';
+        img.loading = 'lazy';
+        link.appendChild(img);
+        card.appendChild(link);
+      }
+
       var actions = el('div', 'msg-actions');
       if (row.status === 'new') {
         var readBtn = el('button', '', 'علّم كمقروء');
@@ -142,12 +186,22 @@
 
       listEl.appendChild(card);
     });
+
+    photoLinks(wantPhotos).then(function (urls) {
+      listEl.querySelectorAll('a.msg-thumb-link').forEach(function (a) {
+        var info = urls[a.dataset.path];
+        if (!info || !info.url) { a.remove(); return; }
+        a.href = info.url;
+        var im = a.querySelector('img');
+        if (im) im.src = info.url;
+      });
+    });
   }
 
   function loadMessages() {
     listEl.textContent = '';
     listEl.appendChild(el('div', 'empty', 'بيتم التحميل...'));
-    api('contact_messages?select=id,full_name,email,subject,message,status,created_at&order=created_at.desc&limit=200')
+    api('contact_messages?select=id,full_name,email,subject,message,status,created_at,photo_path&order=created_at.desc&limit=200')
       .then(function (res) {
         if (res.status === 401 || res.status === 403) throw new Error('auth');
         if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -179,9 +233,13 @@
   }
 
   function remove(id) {
-    api('contact_messages?id=eq.' + encodeURIComponent(id), {
-      method: 'DELETE',
-      headers: { 'Prefer': 'return=minimal' }
+    var row = byId[id] || {};
+    var photo = row.photo_path ? deletePhoto(row.photo_path).catch(function () {}) : Promise.resolve();
+    photo.then(function () {
+      return api('contact_messages?id=eq.' + encodeURIComponent(id), {
+        method: 'DELETE',
+        headers: { 'Prefer': 'return=minimal' }
+      });
     }).then(function (res) {
       if (!res.ok) throw new Error('HTTP ' + res.status);
       loadMessages();
