@@ -201,6 +201,13 @@ body.dark-mode .tpf {
   .tpf-brand { top: 62%; }
 }
 
+/* tablet: the brand block is at its widest here and the two side links would
+   land on top of the big word, so they drop below it */
+@container (min-width: 621px) and (max-width: 900px) {
+  .tpf-side { top: 87%; }
+  .tpf-brand { top: 58%; }
+}
+
 @keyframes tpf-hit { 0% { transform: translateY(0); } 30% { transform: translateY(2px); } 60% { transform: translateY(-.5px); } 100% { transform: translateY(0); } }
 @keyframes tpf-drop { 0% { transform: translateY(-62cqh) rotate(-28deg) scale(1.5); opacity: 0; } 25% { opacity: 1; } 80% { transform: translateY(0) rotate(3deg) scale(1); } 90% { transform: scale(1.04, .95); } 100% { transform: none; opacity: 1; } }
 @keyframes tpf-shade { 0% { transform: rotate(16deg) translateX(-60%) scale(2.4); opacity: 0; } 80% { transform: rotate(16deg); opacity: 1; } 100% { transform: rotate(16deg); opacity: 1; } }
