@@ -181,6 +181,7 @@ body.dark-mode .tpf {
 /* phone */
 @container (max-width: 620px) {
   .tpf-top { padding: 0 7%; }
+  .tpf-logo { display: none; }
   .tpf-flank, .tpf-mail span { display: none; }
   .tpf-status { top: 20%; }
   .tpf-badge { top: 25%; }
