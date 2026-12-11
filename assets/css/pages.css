@@ -323,7 +323,7 @@ body.dark-mode .file-preview img { border-color: var(--border-dark); }
 }
 body.dark-mode .file-clear { border-color: var(--border-dark); }
 .msg-thumb-link { display: inline-block; margin-top: 10px; cursor: pointer; }
-.msg-lb { position: fixed; inset: 0; z-index: 90; display: none; place-items: center; padding: 4vmin; background: rgba(8, 14, 30, .82); }
+.msg-lb { position: fixed; inset: 0; z-index: 400; display: none; place-items: center; padding: 4vmin; background: rgba(8, 14, 30, .82); }
 .msg-lb.is-open { display: grid; }
 .msg-lb-img { max-width: min(92vw, 1000px); max-height: 86vh; border-radius: 14px; box-shadow: 0 24px 60px rgba(0, 0, 0, .45); background: #fff; object-fit: contain; }
 .msg-lb-x { position: absolute; top: max(12px, 2vmin); left: max(12px, 2vmin); width: 40px; height: 40px; border: 0; border-radius: 50%; font-size: 24px; line-height: 1; color: #101a33; background: #fff; cursor: pointer; box-shadow: 0 6px 18px rgba(0, 0, 0, .25); }
