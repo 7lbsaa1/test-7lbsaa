@@ -203,9 +203,9 @@ body.dark-mode .tpf {
 
 /* tablet: the brand block is at its widest here and the two side links would
    land on top of the big word, so they drop below it */
-@container (min-width: 621px) and (max-width: 900px) {
-  .tpf-side { top: 87%; }
-  .tpf-brand { top: 58%; }
+@container (min-width: 621px) and (max-width: 1024px) {
+  .tpf-side { top: 83%; }
+  .tpf-brand { top: 56%; }
 }
 
 @keyframes tpf-hit { 0% { transform: translateY(0); } 30% { transform: translateY(2px); } 60% { transform: translateY(-.5px); } 100% { transform: translateY(0); } }
