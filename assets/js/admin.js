@@ -90,6 +90,42 @@
 
   var byId = {};
 
+  /* The photo stays a small thumbnail in the card. Clicking it opens the full
+     image over the page, with a close button, instead of a new tab. A fresh
+     short-lived link is asked for on every open, so an old one can never be reused. */
+  var lbEl = null;
+  function lightbox(url) {
+    if (!lbEl) {
+      lbEl = el('div', 'msg-lb');
+      lbEl.setAttribute('role', 'dialog');
+      lbEl.setAttribute('aria-modal', 'true');
+      var lbImg = el('img', 'msg-lb-img');
+      lbImg.alt = 'صورة مرفقة';
+      var lbClose = el('button', 'msg-lb-x', '\u00d7');
+      lbClose.type = 'button';
+      lbClose.setAttribute('aria-label', 'اقفل الصورة');
+      lbEl.appendChild(lbImg);
+      lbEl.appendChild(lbClose);
+      document.body.appendChild(lbEl);
+      var shut = function () {
+        lbEl.classList.remove('is-open');
+        lbImg.removeAttribute('src');
+      };
+      lbClose.addEventListener('click', shut);
+      lbEl.addEventListener('click', function (e) { if (e.target === lbEl) shut(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') shut(); });
+    }
+    lbEl.querySelector('img').src = url;
+    lbEl.classList.add('is-open');
+  }
+
+  function openPhoto(path) {
+    photoLinks([path]).then(function (urls) {
+      var info = urls[path];
+      if (info && info.url) lightbox(info.url);
+    });
+  }
+
   /* Ask the edge function for short-lived links to the message photos.
      The bucket has no read policy, so this is the only way to an image. */
   function photoLinks(paths) {
@@ -159,13 +195,17 @@
       if (row.photo_path) {
         var link = el('a', 'msg-thumb-link');
         link.href = '#';
-        link.target = '_blank';
-        link.rel = 'noopener';
         link.dataset.path = row.photo_path;
+        link.setAttribute('role', 'button');
+        link.setAttribute('aria-label', 'افتح الصورة بالحجم الكامل');
         var img = el('img', 'msg-thumb');
         img.alt = 'صورة مرفقة';
         img.loading = 'lazy';
         link.appendChild(img);
+        link.addEventListener('click', function (e) {
+          e.preventDefault();
+          openPhoto(link.dataset.path);
+        });
         card.appendChild(link);
       }
 

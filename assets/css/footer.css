@@ -190,6 +190,9 @@ body.dark-mode .tpf {
   .tpf-col.r { right: 7%; }
   .tpf-col li:nth-child(n+3) { display: none; }
   .tpf-side { top: 84%; }
+  /* phone: the side links land on the paper, so they need the paper ink
+     (.tpf a inherits the sheet colour and outranks .tpf-ink) */
+  .tpf a.tpf-side { color: var(--tpf-on-paper); }
   .tpf-side.l { left: 20% !important; }
   .tpf-side.r { left: 80% !important; }
   .tpf-foot { padding: 0 7%; bottom: 3.5%; font-size: max(11px, 3.1cqmin); }
