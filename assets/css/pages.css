@@ -3,6 +3,8 @@
    Same glass language as the hub, no new palette.
    ========================================================================== */
 
+*, *::before, *::after { box-sizing: border-box; }
+
 .page-wrap {
   max-width: 720px;
   margin: 34px auto 60px;
@@ -206,3 +208,92 @@ body.dark-mode .admin-bar button { border-color: var(--border-dark); }
 .empty { text-align: center; opacity: .55; padding: 40px 0; }
 .slim-footer { text-align: center; font-size: .84rem; opacity: .5; padding: 26px 0 40px; position: relative; z-index: 1; }
 .slim-footer a { color: inherit; }
+
+/* ==========================================================================
+   Contact page: two panels — the form, and the brand panel.
+   Everything decorative lives inside a panel that clips, so nothing can spill
+   past the card at any width.
+   ========================================================================== */
+.contact-shell { max-width: 1040px; margin: 26px auto 64px; padding: 0 16px; position: relative; z-index: 1; }
+.contact-card {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid var(--border-light);
+  box-shadow: 0 24px 60px rgba(23, 44, 94, .14);
+  background: #fff;
+}
+body.dark-mode .contact-card { border-color: var(--border-dark); background: #0f1428; box-shadow: 0 26px 70px rgba(0, 0, 0, .55); }
+
+.cp-form { padding: 34px 32px 30px; order: 0; }
+.cp-form h1 { margin: 0 0 6px; font-size: clamp(22px, 3vw, 28px); color: var(--text-light); }
+body.dark-mode .cp-form h1 { color: var(--text-dark); }
+.cp-form .page-sub { margin: 0 0 22px; }
+
+.cp-brand {
+  order: -1;
+  position: relative;
+  overflow: hidden;
+  padding: 34px 26px 28px;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+  background: linear-gradient(165deg, #3d7bff 0%, #2f6bff 45%, #1b3ea8 100%);
+}
+body.dark-mode .cp-brand { background: linear-gradient(165deg, #2a4fb8 0%, #1b3ea8 50%, #101c46 100%); }
+/* decorative rings: inside the panel, clipped by its own overflow */
+.cp-brand::before,
+.cp-brand::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
+.cp-brand::before { width: 220px; height: 220px; top: -90px; inset-inline-start: -70px; background: rgba(255, 255, 255, .10); }
+.cp-brand::after { width: 300px; height: 300px; bottom: -140px; inset-inline-end: -110px; background: rgba(255, 255, 255, .07); }
+.cp-brand > * { position: relative; z-index: 1; }
+
+.cp-badge {
+  width: 88px; height: 88px; border-radius: 50%;
+  background: #fff;
+  display: grid; place-items: center;
+  box-shadow: 0 12px 30px rgba(9, 22, 48, .28);
+}
+.cp-badge img { width: 58px; height: auto; display: block; }
+.cp-brand h2 { margin: 0; font-size: clamp(21px, 2.6vw, 26px); letter-spacing: -.2px; }
+.cp-brand .lead { margin: 0; font-size: .95rem; line-height: 1.8; opacity: .9; max-width: 26ch; }
+
+.cp-info { display: grid; gap: 10px; width: 100%; margin-top: 4px; }
+.cp-info-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 14px; border-radius: 14px;
+  background: rgba(255, 255, 255, .13);
+  border: 1px solid rgba(255, 255, 255, .16);
+  text-align: start;
+}
+.cp-info-item svg { width: 20px; height: 20px; flex: none; opacity: .9; }
+.cp-info-item .txt { display: grid; gap: 2px; min-width: 0; }
+.cp-info-item b { font-size: .76rem; font-weight: 700; opacity: .8; }
+.cp-info-item span { font-size: .92rem; overflow-wrap: anywhere; }
+.cp-social { display: flex; gap: 9px; margin-top: auto; padding-top: 6px; }
+.cp-social a { width: 40px; height: 40px; border-radius: 12px; overflow: hidden; box-shadow: 0 6px 16px rgba(9, 22, 48, .25); transition: transform .25s ease; }
+.cp-social a:hover { transform: translateY(-3px); }
+.cp-social img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* fields with an icon inside */
+.field-ico { position: relative; }
+.field-ico > svg { position: absolute; inset-inline-start: 14px; top: 13px; width: 18px; height: 18px; opacity: .4; pointer-events: none; }
+
+.field-ico input, .field-ico textarea { padding-inline-start: 42px; }
+.btn-send { width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+.btn-send svg { width: 18px; height: 18px; }
+
+@media (max-width: 900px) {
+  .contact-card { grid-template-columns: 1fr; }
+  .cp-form { order: -1; padding: 26px 20px 24px; }
+  .cp-brand { order: 0; padding: 26px 20px 24px; }
+  .cp-brand .lead { max-width: none; }
+}
+@media (max-width: 420px) {
+  .cp-form { padding: 22px 16px 20px; }
+  .cp-brand { padding: 24px 16px 22px; }
+}
